@@ -31,13 +31,14 @@ import { createSimpleContext } from "./simple-context";
 
 function shouldAutoCompactSidebar(
   platform: AppInfo["platform"] | undefined,
+  insetWindowControls: boolean,
   panelWidth: number,
   serverView: ServerView,
 ): boolean {
   const serverRailWidth =
     platform === undefined || serverView === "menu"
       ? 0
-      : platform === "darwin"
+      : insetWindowControls
         ? MAC_SERVER_RAIL_WIDTH
         : window.innerWidth <= 800
           ? NARROW_SERVER_RAIL_WIDTH
@@ -118,13 +119,25 @@ const Layout = createSimpleContext({
     );
 
     function updateResponsiveSidebar(): void {
-      setLeftPanelAutoCompact(shouldAutoCompactSidebar(platform.appInfo()?.platform, leftPanelWidth(), serverView()));
+      setLeftPanelAutoCompact(
+        shouldAutoCompactSidebar(
+          platform.appInfo()?.platform,
+          platform.insetWindowControls(),
+          leftPanelWidth(),
+          serverView(),
+        ),
+      );
     }
 
     createEffect(
-      () => ({ osPlatform: platform.appInfo()?.platform, panelWidth: leftPanelWidth(), view: serverView() }),
-      ({ osPlatform, panelWidth, view }) => {
-        setLeftPanelAutoCompact(shouldAutoCompactSidebar(osPlatform, panelWidth, view));
+      () => ({
+        osPlatform: platform.appInfo()?.platform,
+        inset: platform.insetWindowControls(),
+        panelWidth: leftPanelWidth(),
+        view: serverView(),
+      }),
+      ({ osPlatform, inset, panelWidth, view }) => {
+        setLeftPanelAutoCompact(shouldAutoCompactSidebar(osPlatform, inset, panelWidth, view));
       },
     );
 

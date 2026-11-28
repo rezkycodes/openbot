@@ -218,6 +218,12 @@
   --openbot-danger-focus: rgba(253, 47, 59, 0.4);
   --openbot-danger-border: rgba(253, 47, 59, 0.5);
 
+  --openbot-window-control-close: #ff5f57;
+  --openbot-window-control-minimize: #febc2e;
+  --openbot-window-control-maximize: #28c840;
+  --openbot-window-control-idle: rgba(255, 255, 255, 0.2);
+  --openbot-window-control-glyph: rgba(0, 0, 0, 0.62);
+
   --openbot-file-blue: #74b9ff;
   --openbot-file-blue-soft: rgba(116, 185, 255, 0.14);
   --openbot-file-yellow: #ff9412;

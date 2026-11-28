@@ -202,6 +202,8 @@ import type {
   UpdateRestartMode,
   UpdateStatus,
   VerifyEmailCodeInput,
+  WindowControlAction,
+  WindowControlState,
 } from "./ipc-app-auth";
 import type { AppBehaviorPreference, AppBehaviorPreferenceChange } from "./ipc-app-behavior";
 import type {
@@ -856,6 +858,9 @@ export const IPC_ENDPOINTS = {
     getChatWindows: request<undefined, ChatWindowTarget[]>()("app:get-chat-windows"),
     chatWindows: event<ChatWindowTarget[]>()("app:chat-windows"),
     quitShortcutHint: event<ClientAgentSummary[] | null>()("app:quit-shortcut-hint"),
+    controlWindow: request<WindowControlAction, void>()("app:control-window"),
+    getWindowControlState: request<undefined, WindowControlState>()("app:get-window-control-state"),
+    windowControlState: event<WindowControlState>()("app:window-control-state"),
   },
   maintenance: {
     exportData: request<undefined, ExportResult>()("maintenance:export-data"),

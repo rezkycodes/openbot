@@ -21,6 +21,16 @@ export interface AppInfo {
   hourCycle?: HourCycle;
   aboveAppsSupport?: AboveAppsSupport;
   dynamicIslandUnavailable?: boolean;
+  integratedWindowControls?: boolean;
+}
+
+export const WINDOW_CONTROL_ACTIONS = ["minimize", "toggle-maximize", "close"] as const;
+
+export type WindowControlAction = (typeof WINDOW_CONTROL_ACTIONS)[number];
+
+export interface WindowControlState {
+  maximized: boolean;
+  fullScreen: boolean;
 }
 
 export const UPDATE_PHASES = [

@@ -19,6 +19,9 @@ export interface AppPort {
   openChatWindow: OpenBotDesktopApi["openChatWindow"];
   getChatWindows: OpenBotDesktopApi["getChatWindows"];
   onChatWindows: OpenBotDesktopApi["onChatWindows"];
+  controlWindow: OpenBotDesktopApi["controlWindow"];
+  getWindowControlState: OpenBotDesktopApi["getWindowControlState"];
+  onWindowControlState: OpenBotDesktopApi["onWindowControlState"];
   onQuitShortcutHint: OpenBotDesktopApi["onQuitShortcutHint"];
   setAppAppearancePreference: OpenBotDesktopApi["setAppAppearancePreference"];
   setAppInterfaceSizePreference: OpenBotDesktopApi["setAppInterfaceSizePreference"];

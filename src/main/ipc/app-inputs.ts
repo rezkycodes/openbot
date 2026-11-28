@@ -55,6 +55,7 @@ import type {
   UninstallSkillInput,
   UpdatePreferenceChange,
   VerifyEmailCodeInput,
+  WindowControlAction,
 } from "@openbot/contracts/ipc";
 import {
   decodeExternalLinkTarget,
@@ -94,6 +95,7 @@ import {
   MAC_AUTOMATION_TARGETS,
   QUIT_GUARDS,
   RENDERER_TIMING_LIMITS,
+  WINDOW_CONTROL_ACTIONS,
 } from "@openbot/contracts/ipc";
 import { isReferralCode } from "@openbot/contracts/referral";
 import {
@@ -392,6 +394,11 @@ export function parseDynamicIslandInputRegion(input: unknown): AgentDockInputRec
 export function parseAgentDockDragPhase(input: unknown): AgentDockDragPhase {
   if (isAgentDockDragPhase(input)) return input;
   throw new Error("Agent dock drag phase is invalid.");
+}
+
+export function parseWindowControlAction(input: unknown): WindowControlAction {
+  if (!isOneOf(WINDOW_CONTROL_ACTIONS, input)) throw new Error("A window action is required.");
+  return input;
 }
 
 export function parseMacPermission(input: unknown): MacPermissionId {

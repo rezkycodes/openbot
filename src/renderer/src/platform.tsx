@@ -42,6 +42,10 @@ const Platform = createSimpleContext({
 
     return {
       appInfo,
+      insetWindowControls: () => {
+        const info = appInfo();
+        return info?.platform === "darwin" || info?.integratedWindowControls === true;
+      },
       appFocused,
       appInfoLoadedFromHost: () => infoFromHost,
       landingPreview: props.landingPreview === true,

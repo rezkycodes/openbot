@@ -1,0 +1,98 @@
+.window-controls {
+  position: fixed;
+  z-index: calc(var(--openbot-layer-dialog-host) + 1);
+  top: 13px;
+  inset-inline-start: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+.window-controls .window-control {
+  --window-control-color: var(--openbot-window-control-close);
+
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  min-width: 0;
+  flex: none;
+  border: 0;
+  border-radius: var(--openbot-radius-pill);
+  background: var(--window-control-color);
+  padding: 0;
+  color: var(--openbot-window-control-glyph);
+  transition: background-color var(--openbot-duration-hover) ease;
+  -webkit-app-region: no-drag;
+}
+
+.window-controls .window-control[data-window-control="minimize"] {
+  --window-control-color: var(--openbot-window-control-minimize);
+}
+
+.window-controls .window-control[data-window-control="toggle-maximize"] {
+  --window-control-color: var(--openbot-window-control-maximize);
+}
+
+.window-controls .window-control::after {
+  position: absolute;
+  inset: -4px;
+  content: "";
+}
+
+.window-controls[data-window-inactive]:not(:hover) .window-control {
+  background: var(--openbot-window-control-idle);
+}
+
+.window-controls .window-control:hover:not(:disabled),
+.window-controls .window-control:focus-visible {
+  background: var(--window-control-color);
+  color: var(--openbot-window-control-glyph);
+}
+
+.window-controls .window-control:active:not(:disabled) {
+  filter: brightness(0.82);
+}
+
+.window-controls .window-control:focus-visible {
+  outline: 0;
+  box-shadow: var(--openbot-focus-ring);
+}
+
+.window-control-glyph {
+  display: block;
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity var(--openbot-duration-hover) ease;
+}
+
+.window-control[data-window-control="close"] .window-control-glyph,
+.window-control[data-window-control="minimize"] .window-control-glyph {
+  fill: none;
+}
+
+.window-control[data-window-control="toggle-maximize"] .window-control-glyph {
+  stroke-width: 0.4px;
+}
+
+.window-controls:hover .window-control-glyph,
+.window-controls:focus-within .window-control-glyph {
+  opacity: 1;
+}
+
+:root[data-integrated-window-controls] .image-lightbox-toolbar {
+  padding-inline-start: 82px;
+}
+
+:root[data-integrated-window-controls] .browser-full-top {
+  padding-inline-start: calc(82px - var(--browser-full-edge));
+}

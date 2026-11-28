@@ -2,6 +2,7 @@ import { NotificationObserver, Toaster } from "@openbot/ui";
 import { AppAccessGate } from "./AppView";
 import { type AppProps, AppProviders } from "./app-providers";
 import { reportNotification } from "./error-reports";
+import { WindowControls } from "./features/window/WindowControls";
 import { nativeBrowserPageShown, nativeBrowserPageToastOffset } from "./native-browser-page";
 import { WindowAmbientMotion } from "./window-ambient-motion";
 
@@ -16,6 +17,7 @@ export function App(props: AppProps = {}) {
         <WindowAmbientMotion>
           <AppAccessGate />
         </WindowAmbientMotion>
+        <WindowControls />
       </AppProviders>
       <Toaster
         hidden={nativeBrowserPageShown()}

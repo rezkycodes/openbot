@@ -70,6 +70,7 @@
 @import "@openbot/ui/features/window/page-header.css";
 @import "@openbot/ui/features/window/page-rail.css";
 @import "./features/window/window.css";
+@import "./features/window/window-controls.css";
 @import "./features/files/library.css";
 @import "./features/crm/crm-page.css";
 @import "@openbot/ui/features/settings/opencode-key-dialog.css";

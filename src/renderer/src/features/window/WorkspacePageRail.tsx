@@ -49,7 +49,7 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
   const { openServerSettings, serverSettingsTarget, serverSettingsShownSection } = useServerSettings();
   const logo = () => {
     const info = platform.appInfo();
-    return info && info.platform !== "darwin" ? { variant: info.variant } : undefined;
+    return info && !platform.insetWindowControls() ? { variant: info.variant } : undefined;
   };
   const usageRows = usePlanLimitRows();
   const mediaCredits = createWorkflowMediaCredits(

@@ -97,7 +97,7 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
           "app-frame-edge": platform.appInfo() !== null,
           "app-frame-with-server-rail": layout.serverRailVisible(),
           "app-frame-page-open": pageOpen(),
-          "app-frame-platform-darwin": platform.appInfo()?.platform === "darwin",
+          "app-frame-platform-darwin": platform.insetWindowControls(),
         },
       ]}
       aria-hidden={props.hidden ? "true" : undefined}

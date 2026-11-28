@@ -150,6 +150,7 @@ import {
   type VoiceStream,
   type VoiceStreamTranscript,
   type VoiceTranscriptionResult,
+  type WindowControlState,
   type WorkflowNotificationOpenedEvent,
 } from "@openbot/contracts/ipc";
 import {
@@ -193,6 +194,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     hourCycle,
     aboveAppsSupport,
     dynamicIslandUnavailable,
+    integratedWindowControls,
   } = info;
   if (!isOneOf(["darwin", "win32", "linux"] as const, platform)) throw new Error("Invalid platform.");
   if (!isOneOf(["production", "dev", "preview"] as const, variant)) throw new Error("Invalid variant.");
@@ -210,6 +212,8 @@ export function decodeAppInfo(value: unknown): AppInfo {
     throw new Error("Invalid agent dock screen support.");
   if (dynamicIslandUnavailable !== undefined && !isBoolean(dynamicIslandUnavailable))
     throw new Error("Invalid Dynamic Island availability.");
+  if (integratedWindowControls !== undefined && !isBoolean(integratedWindowControls))
+    throw new Error("Invalid window controls flag.");
   return {
     name: requiredString(info, "name"),
     version: requiredString(info, "version"),
@@ -221,7 +225,13 @@ export function decodeAppInfo(value: unknown): AppInfo {
     ...(hourCycle === undefined ? {} : { hourCycle }),
     ...(aboveAppsSupport === undefined ? {} : { aboveAppsSupport }),
     ...(dynamicIslandUnavailable === undefined ? {} : { dynamicIslandUnavailable }),
+    ...(integratedWindowControls === undefined ? {} : { integratedWindowControls }),
   };
+}
+
+export function decodeWindowControlState(value: unknown): WindowControlState {
+  const state = decodeRecord(value, "window control state");
+  return { maximized: requiredBoolean(state, "maximized"), fullScreen: requiredBoolean(state, "fullScreen") };
 }
 
 export function decodeSentMessageStats(value: unknown): SentMessageStats {

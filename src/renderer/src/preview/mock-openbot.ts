@@ -1437,6 +1437,9 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
     openChatWindow: async () => undefined,
     getChatWindows: async () => [],
     onChatWindows: () => () => undefined,
+    controlWindow: async () => undefined,
+    getWindowControlState: async () => ({ maximized: false, fullScreen: false }),
+    onWindowControlState: () => () => undefined,
     onQuitShortcutHint: () => () => undefined,
     browserDock: {
       publishPresentation: async () => undefined,

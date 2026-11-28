@@ -16,7 +16,7 @@ import {
 import type { AppTranslate } from "@openbot/i18n";
 import { analyticsOnByDefault } from "@openbot/telemetry";
 import { Effect } from "effect";
-import { app, type BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
+import { app, BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
 import { version as developmentVersion } from "../../../package.json";
 import type { AgentService } from "../../backend/agent-service";
 import type { BrowserHost } from "../../backend/browser-host";
@@ -44,6 +44,7 @@ import type { RemoteSessionReusePreferenceStore } from "../remote-session-reuse-
 import { readSetupState, writeSetupState } from "../setup-store";
 import { systemHourCycle } from "../system-hour-cycle";
 import type { UpdateService } from "../update-service";
+import { controlWindow, integratedWindowControls, windowControlState } from "../window-controls";
 import {
   parseAnalyticsPreference,
   parseAppAppearancePreference,
@@ -58,6 +59,7 @@ import {
   parseRemoteSessionReusePreference,
   parseRendererTimingReport,
   parseSetup,
+  parseWindowControlAction,
 } from "./app-inputs";
 import { stringPayload } from "./validation";
 
@@ -108,7 +110,7 @@ import { openHttpLink } from "../message-link-relay";
 import type { ResourceMonitor } from "../resource-monitor";
 import type { StartupTiming } from "../startup-timing";
 import type { TraceFile } from "../trace-file";
-import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
+import { eventHandler, eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
 export interface AppIpcDependencies {
   service: AgentService;
@@ -205,8 +207,13 @@ export function appIpcHandlers({
           ...(hourCycle ? { hourCycle } : {}),
           ...(aboveAppsSupport ? { aboveAppsSupport } : {}),
           ...(dynamicIslandAvailable ? {} : { dynamicIslandUnavailable: true }),
+          ...(integratedWindowControls ? { integratedWindowControls } : {}),
         };
       }),
+      controlWindow: eventPayloadHandler(parseWindowControlAction, (event, action) =>
+        controlWindow(BrowserWindow.fromWebContents(event.sender), action),
+      ),
+      getWindowControlState: eventHandler((event) => windowControlState(BrowserWindow.fromWebContents(event.sender))),
       getSetupState: handler(() => runCauseEffect(readSetupState(setupFile))),
       getAnalyticsPreference: handler(() =>
         runCauseEffect(
