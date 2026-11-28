@@ -1,0 +1,168 @@
+name: Fork Linux AppImage
+
+# Fork-only workflow. It builds the Linux x64 AppImage of a branch and publishes it as a GitHub
+# Release in this fork. It never runs in another repository, and it uses no repository secret: only
+# the automatic token of the run. The build job can only read. Only the release job can write.
+#
+# The AppImage keeps the name that `latest-linux.yml` lists, so the update feed that the build embeds
+# (`app-update.yml`, set to this repository) stays consistent with the release assets. The app reads
+# only releases that are not marked as pre-release, and only versions newer than the installed one.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        required: true
+        default: rezkycodes/linux-integrated-titlebar
+        type: string
+      publish:
+        description: Create a GitHub Release from the build
+        required: true
+        default: true
+        type: boolean
+      prerelease:
+        description: Mark the release as a pre-release (the app does not offer a pre-release as an update)
+        required: true
+        default: true
+        type: boolean
+  push:
+    tags:
+      - "fork-v*"
+
+concurrency:
+  group: fork-linux-appimage
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the Linux x64 AppImage
+    if: github.repository == 'rezkycodes/openbot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.source.outputs.version }}
+      sha: ${{ steps.source.outputs.sha }}
+      short_sha: ${{ steps.source.outputs.short_sha }}
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Read the source version
+        id: source
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          {
+            echo "version=$(bun -p 'require("./package.json").version')"
+            echo "sha=$sha"
+            echo "short_sha=${sha:0:7}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build the AppImage
+        run: bun run dist:linux "-c.publish.owner=$GITHUB_REPOSITORY_OWNER" "-c.publish.repo=${GITHUB_REPOSITORY#*/}"
+
+      - name: Check the update feed and the update files
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          appImages=(dist/*.AppImage)
+          if [ "${#appImages[@]}" -ne 1 ] || [ ! -f dist/latest-linux.yml ]; then
+            echo "Expected one AppImage and latest-linux.yml in dist." >&2
+            exit 1
+          fi
+          if [ ! -x "${appImages[0]}" ]; then
+            echo "The AppImage is not executable." >&2
+            exit 1
+          fi
+          appImage="$(basename "${appImages[0]}")"
+          grep -Fxq "path: $appImage" dist/latest-linux.yml
+          grep -Fxq "owner: $GITHUB_REPOSITORY_OWNER" dist/linux-unpacked/resources/app-update.yml
+          grep -Fxq "repo: ${GITHUB_REPOSITORY#*/}" dist/linux-unpacked/resources/app-update.yml
+          bun run verify:update-artifacts linux
+          cd dist
+          sha256sum "$appImage" > SHA256SUMS-linux.txt
+          cat SHA256SUMS-linux.txt
+
+      - name: Upload the build
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fork-linux-appimage
+          path: |
+            dist/*.AppImage
+            dist/latest-linux.yml
+            dist/SHA256SUMS-linux.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish the GitHub Release
+    needs: build
+    if: github.repository == 'rezkycodes/openbot' && (github.event_name == 'push' || inputs.publish)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+      SHA: ${{ needs.build.outputs.sha }}
+      SHORT_SHA: ${{ needs.build.outputs.short_sha }}
+      PRERELEASE: ${{ github.event_name == 'push' || inputs.prerelease }}
+      SOURCE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref_name }}
+    steps:
+      - name: Download the build
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: fork-linux-appimage
+          path: assets
+
+      - name: Create or update the release
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          appImages=(assets/*.AppImage)
+          if [ "${#appImages[@]}" -ne 1 ]; then
+            echo "Expected one AppImage in the build." >&2
+            exit 1
+          fi
+          grep -Fxq "path: $(basename "${appImages[0]}")" assets/latest-linux.yml
+          (cd assets && sha256sum -c SHA256SUMS-linux.txt)
+
+          tag="fork-${VERSION}-${SHORT_SHA}"
+          files=("${appImages[0]}" assets/latest-linux.yml assets/SHA256SUMS-linux.txt)
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+            exit 0
+          fi
+
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          cat > notes.md <<NOTES
+          Unofficial build from the fork \`$GITHUB_REPOSITORY\`. It is not a release of nightly-labs/openbot.
+
+          - Source: \`$SOURCE_REF\` at \`$SHA\`
+          - Version: \`$VERSION\`
+          - Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          - Check the download with \`sha256sum -c SHA256SUMS-linux.txt\`
+          NOTES
+          gh release create "$tag" "${files[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$SHA" \
+            --title "$tag" \
+            --notes-file notes.md \
+            "${flags[@]}"
